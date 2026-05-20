@@ -1,0 +1,17 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* minimal enterprise scrollbars */
+@layer utilities {
+  .scrollbar-thin {
+    scrollbar-width: thin;
+  }
+}
+
+@layer base {
+  :focus-visible {
+    outline: none;
+  }
+}
+

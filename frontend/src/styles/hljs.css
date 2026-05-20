@@ -1,0 +1,74 @@
+/*
+  Lightweight highlight.js theme (github-ish), tuned for Tailwind + dark mode.
+*/
+.hljs {
+  background: transparent;
+  color: inherit;
+}
+
+.hljs-comment,
+.hljs-quote {
+  color: #64748b;
+}
+
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-subst {
+  color: #7c3aed;
+}
+
+.hljs-string,
+.hljs-title,
+.hljs-section,
+.hljs-attribute,
+.hljs-symbol,
+.hljs-bullet,
+.hljs-addition {
+  color: #0f766e;
+}
+
+.hljs-number,
+.hljs-literal,
+.hljs-variable,
+.hljs-template-variable,
+.hljs-tag .hljs-attr {
+  color: #b45309;
+}
+
+.hljs-deletion {
+  color: #b91c1c;
+}
+
+html.dark .hljs-comment,
+html.dark .hljs-quote {
+  color: #94a3b8;
+}
+
+html.dark .hljs-keyword,
+html.dark .hljs-selector-tag,
+html.dark .hljs-subst {
+  color: #a78bfa;
+}
+
+html.dark .hljs-string,
+html.dark .hljs-title,
+html.dark .hljs-section,
+html.dark .hljs-attribute,
+html.dark .hljs-symbol,
+html.dark .hljs-bullet,
+html.dark .hljs-addition {
+  color: #5eead4;
+}
+
+html.dark .hljs-number,
+html.dark .hljs-literal,
+html.dark .hljs-variable,
+html.dark .hljs-template-variable,
+html.dark .hljs-tag .hljs-attr {
+  color: #fbbf24;
+}
+
+html.dark .hljs-deletion {
+  color: #fca5a5;
+}
+

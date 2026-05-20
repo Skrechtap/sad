@@ -1,0 +1,40 @@
+# oauth2-proxy / Authelia / Azure AD App Proxy — интеграция auth_request
+#
+# 1. Разверните oauth2-proxy (или Authelia forward auth) на auth_gateway_upstream (см. 10-upstreams.conf)
+# 2. cp this file → ../snippets/auth-request-active.conf
+# 3. Раскомментируйте upstream в conf.d/10-upstreams.conf
+# 4. Раскомментируйте include в conf.d/90-https-app.conf
+#
+# Пример флагов oauth2-proxy:
+#   --provider=oidc|azure|keycloak-oidc
+#   --oidc-issuer-url=...
+#   --upstream=http://nginx:443/
+#   --set-xauthrequest=true
+#   --pass-access-token=false
+
+auth_request /_oauth2/auth;
+auth_request_set $auth_cookie $upstream_http_set_cookie;
+auth_request_set $auth_user_oauth2 $upstream_http_x_auth_request_user;
+auth_request_set $auth_email $upstream_http_x_auth_request_email;
+auth_request_set $auth_groups $upstream_http_x_auth_request_groups;
+
+error_page 401 = @oauth2_signin;
+
+location = /_oauth2/auth {
+  internal;
+  proxy_pass http://auth_gateway_upstream/oauth2/auth;
+  proxy_pass_request_body off;
+  proxy_set_header Content-Length "";
+  proxy_set_header X-Original-URI $request_uri;
+  proxy_set_header X-Forwarded-Proto $scheme;
+  proxy_set_header X-Forwarded-Host $host;
+}
+
+location @oauth2_signin {
+  return 302 /oauth2/start?rd=$request_uri;
+}
+
+location /oauth2/ {
+  proxy_pass http://auth_gateway_upstream;
+  include /etc/nginx/snippets/proxy-headers.conf;
+}

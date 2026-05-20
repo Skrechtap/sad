@@ -1,0 +1,41 @@
+.md {
+  @apply prose prose-slate max-w-none dark:prose-invert;
+}
+
+.md pre {
+  @apply rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm leading-relaxed dark:border-slate-800 dark:bg-slate-900/60;
+}
+
+.md code {
+  @apply rounded bg-slate-100 px-1 py-0.5 text-[0.9em] dark:bg-slate-900;
+}
+
+.md pre code {
+  @apply bg-transparent p-0;
+}
+
+.md a {
+  @apply text-indigo-600 no-underline hover:underline dark:text-indigo-400;
+}
+
+.md blockquote {
+  @apply border-l-2 border-slate-200 pl-4 text-slate-600 dark:border-slate-800 dark:text-slate-300;
+}
+
+.md table {
+  @apply w-full;
+}
+
+.md thead {
+  @apply border-b border-slate-200 dark:border-slate-800;
+}
+
+.md th,
+.md td {
+  @apply px-3 py-2 align-top;
+}
+
+.md hr {
+  @apply border-slate-200 dark:border-slate-800;
+}
+

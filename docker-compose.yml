@@ -1,0 +1,105 @@
+name: ai-chat
+
+services:
+  nginx:
+    image: nginx:1.27-alpine
+    depends_on:
+      - frontend
+      - backend
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/nginx.dev.conf:/etc/nginx/nginx.conf:ro
+    networks:
+      - app
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    environment:
+      - VITE_API_BASE_URL=/api
+    networks:
+      - app
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    env_file:
+      - ./backend/.env
+    environment:
+      KB_AUTO_INDEX: "false"
+    volumes:
+      # Подмонтируйте ваш Obsidian vault сюда (по умолчанию backend читает /vault)
+      - ${KB_VAULT_HOST_PATH:-./docker/example-vault}:/vault:ro
+      - backend_logs:/app/logs
+    depends_on:
+      qdrant:
+        condition: service_healthy
+      ollama:
+        condition: service_started
+    networks:
+      - app
+    restart: unless-stopped
+
+  index-worker:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    command: ["node", "dist/workers/vault-index-worker.js"]
+    env_file:
+      - ./backend/.env
+    environment:
+      KB_AUTO_INDEX_ON_STARTUP: "true"
+    volumes:
+      - ${KB_VAULT_HOST_PATH:-./docker/example-vault}:/vault:ro
+      - backend_logs:/app/logs
+    depends_on:
+      qdrant:
+        condition: service_healthy
+      ollama:
+        condition: service_started
+    networks:
+      - app
+    restart: unless-stopped
+    profiles:
+      - worker
+
+  qdrant:
+    image: qdrant/qdrant:v1.14.1
+    ports:
+      - "${QDRANT_HOST_PORT:-6333}:6333"
+    environment:
+      QDRANT__SERVICE__GRPC_PORT: "6334"
+      QDRANT__STORAGE__STORAGE_PATH: /qdrant/storage
+    volumes:
+      - qdrant_data:/qdrant/storage
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1:6333/readyz || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    networks:
+      - app
+    restart: unless-stopped
+
+  ollama:
+    image: ollama/ollama:0.5.7
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    networks:
+      - app
+
+volumes:
+  qdrant_data:
+  ollama_data:
+  backend_logs:
+
+networks:
+  app:
+    driver: bridge
+

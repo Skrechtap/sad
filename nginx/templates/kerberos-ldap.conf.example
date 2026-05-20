@@ -1,0 +1,35 @@
+# LDAP / Kerberos (SPNEGO) — типовые схемы интеграции
+#
+# Open-source nginx не терминирует Kerberos и не ходит в LDAP напрямую.
+# Типичные корпоративные схемы:
+#
+# ┌─────────────┐     ┌──────────────────┐     ┌─────────────┐     ┌─────────┐
+# │   Client    │────▶│ Apache/httpd     │────▶│   nginx     │────▶│ Node API│
+# │ (browser)   │     │ mod_auth_kerb    │     │  (this app) │     │         │
+# └─────────────┘     │ or mod_authnz_ldap│     └─────────────┘     └─────────┘
+#                     └──────────────────┘
+#                           │
+#                     sets X-Remote-User,
+#                     X-Remote-Groups
+#
+# Альтернатива: Keycloak / AD FS / Azure AD → oauth2-proxy (см. oauth2-auth.conf.example)
+#
+# --- Kerberos (mod_auth_kerb): заголовки уже мапятся в conf.d/30-maps.conf ---
+#   X-Remote-User: user@REALM
+#   Authorization: Negotiate ...   (не пробрасывать в backend)
+#
+# --- LDAP (через ldap-провайдер oauth2-proxy) ---
+#   oauth2-proxy --provider=ldap \
+#     --ldap-url=ldaps://dc.corp.local:636 \
+#     --ldap-bind-dn="CN=svc,OU=..." \
+#     --ldap-user-search-base="OU=Users,DC=corp,DC=local"
+#
+# --- nginx-plus (коммерческий) ---
+#   модуль auth_ldap может аутентифицировать на периметре; всё равно пробрасывайте X-Auth-Request-* в backend.
+#
+# Backend ожидает (см. backend/.env CORP_AUTH_*):
+#   X-Corporate-Auth-Trusted: 1        (только из nginx snippet)
+#   X-Auth-Request-User / X-Remote-User
+#   X-Auth-Request-Groups / X-Remote-Groups
+#
+# Расширьте checkCorporateAuth на backend, если шлюз шлёт свои имена заголовков.
