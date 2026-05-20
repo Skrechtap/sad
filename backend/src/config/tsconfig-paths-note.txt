@@ -1,0 +1,9 @@
+This project uses TS path aliases like "@/app".
+Vite supports this out of the box, but Node.js runtime does not.
+
+In production we compile to `dist/` (no aliases at runtime).
+During dev we run `node --watch src/server.ts` which requires resolution.
+
+If you prefer, switch dev script to `tsx` or add a resolver like `tsconfig-paths`.
+For this scaffold we keep it minimal; use relative imports if your runtime complains.
+
